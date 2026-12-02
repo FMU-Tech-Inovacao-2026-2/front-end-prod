@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* Cores e fonte da HealthIA. Nomes pelo uso, não pela aparência. */
+@theme {
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  --color-marca: #142d4e;
+  --color-marca-escura: #0e2038;
+  --color-marca-suave: #1f3d63;
+  --color-destaque: #187c80;
+  --color-destaque-escuro: #0f5c5f;
+  --color-destaque-claro: #5cc6ca;
+  --color-destaque-fundo: #e6f2f2;
+
+  --color-superficie: #f4f7fa;
+  --color-borda: #d5dee9;
+  --color-borda-campo: #76879e;
+  --color-texto-suave: #4a5a70;
+  --color-texto-sobre-marca: #e3edf8;
+  --color-texto-sobre-marca-suave: #b9c7da;
+
+  --color-erro: #b42318;
+  --color-erro-fundo: #fef3f2;
+  --color-atencao: #8a4b00;
+  --color-atencao-borda: #f2c46d;
+  --color-atencao-fundo: #fff8eb;
+  --color-sucesso: #116a3e;
+  --color-sucesso-fundo: #ecf8f1;
+
+  /* Curva de saída forte para UI (skill animate). Gera a classe ease-saida. */
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/*
+ * Animações (skills animate e choreograph): só transform e opacity, curva
+ * ease-saida, atraso por elemento em --atraso, fill-mode "both" para nada
+ * piscar no estado final antes da hora.
+ */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+@keyframes surgir-curto {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes surgir-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Botão pressionado: retorno imediato de que o clique foi recebido. */
+@utility pressionavel {
+  transition: transform 150ms var(--ease-saida);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+/* Anel de foco padrão (WCAG 2.4.7): visível só na navegação por teclado. */
+@utility foco {
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 5px color-mix(in oklab, var(--color-destaque) 55%, transparent);
+  }
+}
+
+/* Botões. Alvo mínimo de 44 px (WCAG 2.5.8). */
+@utility botao {
+  @apply pressionavel foco inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-[0.9375rem] font-semibold disabled:cursor-not-allowed disabled:opacity-55;
+}
+
+@layer components {
+  /* Palavra da frase principal (líder da coreografia). */
+  .entrada-palavra {
+    display: inline-block;
+    animation: surgir 600ms var(--ease-saida) both;
+    animation-delay: var(--atraso, 0ms);
+  }
+
+  /* Bloco que entra inteiro, como uma unidade (apoio). */
+  .entrada-bloco {
+    animation: surgir-curto 450ms var(--ease-saida) both;
+    animation-delay: var(--atraso, 0ms);
+  }
+
+  /* Decoração: só aparece, sem movimento. */
+  .entrada-suave {
+    animation: aparecer 400ms var(--ease-saida) both;
+    animation-delay: var(--atraso, 0ms);
+  }
+
+  /* Retorno a uma ação do usuário (mensagem de erro). */
+  .entrada-aviso {
+    animation: surgir-aviso 200ms var(--ease-saida) both;
+  }
+
+  .entrada-erro-campo {
+    animation: aparecer 150ms var(--ease-saida) both;
+  }
+
+  .botao-primario {
+    @apply botao bg-marca text-white hover:bg-marca-escura;
+  }
+  .botao-secundario {
+    @apply botao border border-borda-campo bg-white text-marca hover:bg-superficie;
+  }
+  .botao-discreto {
+    @apply botao px-3 text-destaque-escuro hover:bg-destaque-fundo;
+  }
+
+  .cartao {
+    @apply rounded-xl border bg-white;
+  }
+
+  /* Trecho de origem destacado dentro do sumário original. */
+  .trecho-destacado {
+    @apply rounded-sm bg-destaque-claro/45 px-0.5 text-marca;
+    box-decoration-break: clone;
+  }
+
+  /* Reduzir movimento: a coreografia vira um só aparecimento suave, sem atraso. */
+  @media (prefers-reduced-motion: reduce) {
+    .entrada-palavra,
+    .entrada-bloco,
+    .entrada-suave,
+    .entrada-aviso {
+      animation-name: aparecer;
+      animation-delay: 0ms;
+    }
+  }
+}
+
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-borda, currentColor);
+  }
+
+  body {
+    @apply bg-superficie font-sans text-marca antialiased;
+  }
+}
